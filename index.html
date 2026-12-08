@@ -4,103 +4,164 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Das Spinnennetz-Modell</title>
-<meta name="claude:search" content="Interaktives Spinnennetz-Diagramm (Radar-Chart) für sechs Generationen im Jahr 2035, von Babyboomer bis Generation Beta. Man tippt eine Generation an, um nur ihr Netz mit den Werten zu sehen, oder zeigt alle übereinander. Helle, farbige Darstellung mit sechs Achsen von 0 bis 100 Prozent.">
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef1f6;--ink:#1c2233;--mute:#6b7388;--grid:#c9d0de;--card:#fbfcfe}
+:root{--bg:#eef1f6;--ink:#1c2233;--mute:#6b7388;--grid:#c9d0de;--card:#fbfcfe;--line:#e3e7f0}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:28px 16px 40px}
-h1{font-size:clamp(28px,6vw,44px);font-weight:800;margin:0 0 4px;letter-spacing:-.02em}
-.sub{color:var(--mute);margin:0 0 18px}
-.card{background:var(--card);border-radius:24px;padding:8px;box-shadow:0 1px 0 #fff inset,0 12px 40px -18px rgba(28,34,51,.25)}
+main{min-height:100dvh;display:grid;grid-template-columns:1fr;gap:14px;padding:14px}
+.card{background:var(--card);border-radius:22px;padding:16px;box-shadow:0 12px 40px -22px rgba(28,34,51,.3)}
+h1{font-size:clamp(26px,4.5vw,40px);font-weight:800;margin:0;letter-spacing:-.02em;line-height:1.05}
+.sub{color:var(--mute);margin:4px 0 0}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
+.chartcard{display:flex;flex-direction:column;gap:8px}
+.chartwrap{flex:1;min-height:0;display:flex}
 svg{width:100%;height:auto;display:block;overflow:visible}
 .ring{fill:none;stroke:var(--grid);stroke-width:1}
-.ring.outer{stroke-width:1.6}
+.ring.outer{stroke-width:1.8}
 .axis{stroke:var(--grid);stroke-width:1.2}
-.tick{font-size:10px;fill:var(--mute)}
-.lab{font-size:14px;font-weight:600;fill:var(--ink)}
+.tick{font-size:11px;font-weight:600;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.lab{font-size:15px;font-weight:600;fill:var(--ink)}
 .poly{transition:opacity .35s,fill-opacity .35s,stroke-width .35s;stroke-linejoin:round;cursor:pointer}
-.dot{transition:opacity .35s}
-.val{font-size:12px;font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4px;transition:opacity .35s}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 12px}
-.chip{border:2px solid var(--c,#999);background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:8px 14px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.dot,.val{transition:opacity .35s}
+.val{font-size:12px;font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--c,#999);background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:7px 13px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
 .chip:hover{background:color-mix(in srgb,var(--c) 15%,transparent)}
 .chip[aria-pressed=true]{background:var(--c);color:#fff}
-.chip.all{--c:#1c2233}
 .chip:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.info{min-height:48px}
-.info b{font-size:20px}
-.info span{color:var(--mute);display:block}
-.hint{font-size:12px;color:var(--mute);margin-top:14px}
+.side{display:flex;flex-direction:column;gap:14px}
+.gname{font-size:24px;font-weight:800;margin:0}
+.gage{color:var(--mute);margin:0 0 10px}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 0;border-top:1px solid var(--line);align-items:center}
+.row b{font-size:16px}
+.bar{grid-column:1/3;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;transition:width .4s}
+.tag{font-size:11px;color:var(--mute);font-weight:400}
+/* Skala */
+.scale{position:relative;height:16px;border-radius:8px;background:linear-gradient(90deg,#e6ebf5,#7f8fd0 55%,#1c2233)}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);margin-top:8px;font-size:12px;color:var(--mute);line-height:1.25}
+.steps div{text-align:center}.steps div:first-child{text-align:left}.steps div:last-child{text-align:right}
+.steps strong{display:block;color:var(--ink);font-size:15px}
+.def{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.def li{font-size:14px;line-height:1.35}
+.def b{display:block}
+.def span{color:var(--mute)}
+.src{margin:0;padding-left:18px;font-size:13px;line-height:1.5}
+.src a{color:#2b3a8f;text-decoration-thickness:1px;text-underline-offset:2px}
+.src li{margin-bottom:6px}
+.note{font-size:12px;color:var(--mute);margin:0}
+@media (min-width:960px){
+  main{grid-template-columns:minmax(0,1.3fr) minmax(340px,1fr);height:100dvh;padding:20px;gap:20px}
+  .chartcard{height:100%;min-height:0}
+  svg{height:100%}
+  .side{overflow:auto;padding-right:4px}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-  <h1>Das Spinnennetz-Modell</h1>
-  <p class="sub">Sechs Generationen, sechs Merkmale, Prognose für 2035.</p>
-  <div class="card"><svg id="chart" viewBox="0 0 600 600" role="img" aria-label="Spinnennetz-Diagramm der Generationen"></svg></div>
-  <div class="chips" id="chips"></div>
-  <div class="info" id="info"></div>
-  <p class="hint">Platzhalterwerte – echte Zahlen oben im Code unter <code>DATA</code> eintragen.</p>
+  <section class="card chartcard">
+    <div><h1>Das Spinnennetz-Modell</h1><p class="sub">Sechs Generationen im Jahr 2035 – tippe eine Generation an.</p></div>
+    <div class="chartwrap"><svg id="chart" viewBox="0 0 600 620" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Spinnennetz-Diagramm der Generationen"></svg></div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <aside class="side">
+    <section class="card" id="info"></section>
+
+    <section class="card">
+      <h2>Skala: was heißt 0 bis 100 %?</h2>
+      <div class="scale"></div>
+      <div class="steps">
+        <div><strong>0 %</strong>niemand</div>
+        <div><strong>25 %</strong>jede*r Vierte</div>
+        <div><strong>50 %</strong>jede*r Zweite</div>
+        <div><strong>75 %</strong>drei von vier</div>
+        <div><strong>100 %</strong>alle</div>
+      </div>
+      <p class="note" style="margin-top:10px">Gemeint sind immer die Personen <em>der jeweiligen Generation</em>. Je weiter außen ein Punkt liegt, desto größer ist dieser Anteil.</p>
+    </section>
+
+    <section class="card">
+      <h2>Was bedeutet 100 % auf jeder Achse?</h2>
+      <ul class="def" id="defs"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Quellen</h2>
+      <ol class="src" id="sources"></ol>
+      <p class="note">Nicht jede Zahl ist direkt in diesen Quellen nach Generationen aufgeschlüsselt. Werte mit „Richtwert“ sind Schätzungen und müssen noch mit den Quellen abgeglichen werden.</p>
+    </section>
+  </aside>
 </main>
 <script>
-// ===== Hier die echten Zahlen eintragen (0–100 %) =====
-// Reihenfolge der Werte = Reihenfolge der AXES
-const AXES = ["Gesellschaftliche Teilhabe","Bildung","Einkommen","Digitalisierung","Klimabewusstsein","Migration"];
-const DATA = [
-  {name:"Babyboomer",   age:"71–88 Jahre", color:"#3fbf8a", values:[70,45,60,35,55,15]},
-  {name:"Generation X", age:"55–70 Jahre", color:"#ec7f92", values:[65,60,75,60,60,20]},
-  {name:"Millennials",  age:"38–54 Jahre", color:"#3b4a8f", values:[55,75,80,85,70,28]},
-  {name:"Generation Z", age:"23–38 Jahre", color:"#a3121f", values:[45,80,65,95,80,35]},
-  {name:"Generation Alpha", age:"11–22 Jahre", color:"#e8a800", values:[40,70,50,98,85,40]},
-  {name:"Generation Beta",  age:"bis 10 Jahre", color:"#12908e", values:[35,50,45,99,88,45]}
+// ===== DATEN – hier anpassen (0–100 %) =====
+// t: "belegt" | "abgeleitet" (aus Altersgruppen der Quelle) | "richtwert" (Schätzung)
+const AXES = [
+ {k:"Teilhabe", full:"Gesellschaftliche Teilhabe", def:"Anteil, der sich ehrenamtlich engagiert bzw. wählen geht.", anchor:"Quellen: Datenreport 2021, Freiwilligensurvey, Wahlstatistik."},
+ {k:"Bildung", full:"Bildung", def:"Anteil mit Abitur oder Hochschulabschluss.", anchor:"Gesamtbevölkerung: 37,2 % mit Hochschulreife, 21,7 % mit Hochschulabschluss (Destatis)."},
+ {k:"Einkommen", full:"Einkommen", def:"Anteil über der Armutsgefährdungsschwelle.", anchor:"Quellen: Destatis, Bundesbank-Vermögensbefragung 2023."},
+ {k:"Digitalisierung", full:"Digitalisierung", def:"Anteil, der soziale Medien aktiv nutzt.", anchor:"2025: 85 % (16–24), 81 % (25–34), 72 % (35–44), 42 % (55–64), 25 % (65–74). Unter 16 nicht erhoben (Destatis)."},
+ {k:"Klimabewusstsein", full:"Klimabewusstsein", def:"Anteil, der Umwelt- und Klimaschutz für „sehr wichtig“ hält.", anchor:"Quelle: Umweltbewusstseinsstudie des Umweltbundesamts."},
+ {k:"Migration", full:"Migration", def:"Anteil mit Einwanderungsgeschichte.", anchor:"Gesamtbevölkerung 2025: 21,8 Mio. Menschen mit Einwanderungsgeschichte (Mikrozensus, Destatis)."}
 ];
-// ======================================================
+const R_="richtwert", A_="abgeleitet";
+const DATA = [
+ {name:"Babyboomer",       age:"71–88 Jahre", color:"#3fbf8a", v:[36,30,82,30,35,15], t:[R_,R_,R_,A_,R_,R_]},
+ {name:"Generation X",     age:"55–70 Jahre", color:"#ec7f92", v:[42,40,88,55,38,22], t:[R_,R_,R_,A_,R_,R_]},
+ {name:"Millennials",      age:"38–54 Jahre", color:"#3b4a8f", v:[40,55,88,78,38,30], t:[R_,R_,R_,A_,R_,R_]},
+ {name:"Generation Z",     age:"23–38 Jahre", color:"#a3121f", v:[34,62,80,83,42,34], t:[R_,R_,R_,A_,R_,R_]},
+ {name:"Generation Alpha", age:"11–22 Jahre", color:"#e8a800", v:[25,60,84,85,45,42], t:[R_,R_,R_,R_,R_,R_]},
+ {name:"Generation Beta",  age:"bis 10 Jahre", color:"#12908e", v:[15,50,85,85,45,45], t:[R_,R_,R_,R_,R_,R_]}
+];
+const SOURCES = [
+ ["Destatis Datenreport 2021, Kapitel 11","https://www.destatis.de/DE/Service/Statistik-Campus/Datenreport/Downloads/datenreport-2021-kap-11.pdf?__blob=publicationFile"],
+ ["15. Integrationsbericht der Bundesregierung","https://www.publikationen-bundesregierung.de/resource/blob/2277952/2459744/e4d0087a1dbd5753f42c6c9898908a1e/15-integrationsbericht-11-11-2026-download-ib-data.pdf?download=1&hl=de-DE"],
+ ["Destatis: Nutzung sozialer Medien (Pressemitteilung N014, 2026)","https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/03/PD26_N014_63.html"],
+ ["Bundesbank: Vermögen und Finanzen privater Haushalte (Vermögensbefragung 2023)","https://publikationen.bundesbank.de/publikationen-de/berichte-studien/monatsberichte/monatsbericht-april-2025-954594?article=vermoegen-und-finanzen-privater-haushalte-in-deutschland-ergebnisse-der-vermoegensbefragung-2023--954598"],
+ ["Umweltbundesamt: Stellenwert von Umwelt- und Klimaschutz (2025)","https://www.umweltbundesamt.de/system/files/medien/384/bilder/dateien/2_abb_stellenwert-umwelt-klimaschutz_2025-05-12.pdf"],
+ ["Umweltbundesamt: Umweltbewusstsein und Umweltverhalten","https://www.umweltbundesamt.de/daten/umweltzustand-trends/private-haushalte-konsum/umweltbewusstsein-umweltverhalten#das-umweltbewusstsein-in-deutschland"],
+ ["Destatis: Bildungsstand","https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bildung-Forschung-Kultur/Bildungsstand/_inhalt.html#250186"],
+ ["Destatis: Migration und Integration","https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Migration-Integration/_inhalt.html#sprg251556"]
+];
+// ===========================================
 
-const NS="http://www.w3.org/2000/svg", CX=300, CY=300, R=185, N=AXES.length;
+const NS="http://www.w3.org/2000/svg", CX=300, CY=310, R=190, N=AXES.length;
 const svg=document.getElementById("chart"), chips=document.getElementById("chips"), info=document.getElementById("info");
 const ang=i=>-Math.PI/2+i*2*Math.PI/N;
 const pt=(i,v)=>[CX+Math.cos(ang(i))*R*v/100, CY+Math.sin(ang(i))*R*v/100];
 const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const TAG={richtwert:"Richtwert",abgeleitet:"abgeleitet aus Destatis",belegt:"belegt"};
 
-// Gitter
-[25,50,75,100].forEach(v=>{
-  el("polygon",{class:"ring"+(v==100?" outer":""),points:AXES.map((_,i)=>pt(i,v).join(",")).join(" ")});
-  const [x,y]=pt(0,v); const t=el("text",{class:"tick",x:x+6,y:y+3}); t.textContent=v+" %";
-});
+[25,50,75,100].forEach(v=>el("polygon",{class:"ring"+(v==100?" outer":""),points:AXES.map((_,i)=>pt(i,v).join(",")).join(" ")}));
 AXES.forEach((a,i)=>{
   const [x,y]=pt(i,100); el("line",{class:"axis",x1:CX,y1:CY,x2:x,y2:y});
-  const lx=CX+Math.cos(ang(i))*(R+22), ly=CY+Math.sin(ang(i))*(R+22);
-  const c=Math.cos(ang(i));
-  const t=el("text",{class:"lab",x:lx,y:ly+4,"text-anchor":Math.abs(c)<.2?"middle":(c>0?"start":"end")});
-  // lange Namen umbrechen
-  const words=a.split(/[ \-]/).length>1&&a.length>16?[a.slice(0,a.indexOf(" ")>0?a.indexOf(" "):a.length),a.slice(a.indexOf(" ")+1)]:[a];
-  words.forEach((w,k)=>{const s=el("tspan",{x:lx,dy:k?16:(words.length>1?-6:0)},t);s.textContent=w});
+  const c=Math.cos(ang(i)), lx=CX+c*(R+24), ly=CY+Math.sin(ang(i))*(R+24);
+  const t=el("text",{class:"lab",x:lx,y:ly+(i===0?-4:i===3?14:5),"text-anchor":Math.abs(c)<.2?"middle":(c>0?"start":"end")});
+  t.textContent=a.k;
 });
+// Skalenbeschriftung entlang der oberen Achse
+[25,50,75,100].forEach(v=>{const [x,y]=pt(0,v);const t=el("text",{class:"tick",x:x+6,y:y+13});t.textContent=v+" %"});
+const z=el("text",{class:"tick",x:CX+6,y:CY+13});z.textContent="0 %";
 
-// Generationen
 const layers=DATA.map((g,gi)=>{
   const grp=el("g",{});
-  const poly=el("polygon",{class:"poly",points:g.values.map((v,i)=>pt(i,v).join(",")).join(" "),fill:g.color,stroke:g.color},grp);
-  const extras=el("g",{class:"extras"},grp);
-  g.values.forEach((v,i)=>{
-    const [x,y]=pt(i,v);
-    el("circle",{class:"dot",cx:x,cy:y,r:5,fill:g.color,stroke:"#fff","stroke-width":2},extras);
-    const c=Math.cos(ang(i)), s=Math.sin(ang(i));
-    const tx=el("text",{class:"val",x:x+c*14,y:y+s*14+4,"text-anchor":"middle",fill:g.color},extras);
-    tx.textContent=v+" %";
+  const poly=el("polygon",{class:"poly",points:g.v.map((v,i)=>pt(i,v).join(",")).join(" "),fill:g.color,stroke:g.color},grp);
+  const ex=el("g",{},grp);
+  g.v.forEach((v,i)=>{
+    const [x,y]=pt(i,v), c=Math.cos(ang(i)), s=Math.sin(ang(i));
+    el("circle",{class:"dot",cx:x,cy:y,r:5,fill:g.color,stroke:"#fff","stroke-width":2},ex);
+    el("text",{class:"val",x:x+c*15,y:y+s*15+4,"text-anchor":"middle",fill:g.color},ex).textContent=v+" %";
   });
   poly.addEventListener("click",()=>select(gi));
-  return {poly,extras};
+  return {poly,ex};
 });
 
-// Chips
-const mk=(label,color,fn,cls="")=>{const b=document.createElement("button");b.className="chip "+cls;b.style.setProperty("--c",color);b.textContent=label;b.setAttribute("aria-pressed","false");b.onclick=fn;chips.appendChild(b);return b};
-const allBtn=mk("Alle","#1c2233",()=>select(-1),"all");
+const mk=(label,color,fn)=>{const b=document.createElement("button");b.className="chip";b.style.setProperty("--c",color);b.textContent=label;b.setAttribute("aria-pressed","false");b.onclick=fn;chips.appendChild(b);return b};
+const allBtn=mk("Alle","#1c2233",()=>select(-1));
 const btns=DATA.map((g,i)=>mk(g.name,g.color,()=>select(i)));
 
 function select(sel){
@@ -112,14 +173,20 @@ function select(sel){
     L.poly.style.pointerEvents=all||on?"auto":"none";
     L.poly.setAttribute("fill-opacity",on?.3:.06);
     L.poly.setAttribute("stroke-width",on?4:2.5);
-    L.extras.style.opacity=on?1:0;
+    L.ex.style.opacity=on?1:0;
   });
-  // ausgewählte Generation nach vorne
   if(sel>=0) svg.appendChild(layers[sel].poly.parentNode);
-  info.innerHTML = sel===-1
-    ? "<b>Alle Generationen</b><span>Tippe eine Generation an, um nur ihr Netz zu sehen.</span>"
-    : `<b style="color:${DATA[sel].color}">${DATA[sel].name}</b><span>${DATA[sel].age} im Jahr 2035</span>`;
+  if(sel===-1){
+    info.innerHTML="<h2>Auswahl</h2><p class='gname'>Alle Generationen</p><p class='gage'>Tippe eine Generation an, um nur ihr Netz und ihre Werte zu sehen.</p>"+
+      DATA.map(g=>`<div class="row"><span style="color:${g.color};font-weight:600">● ${g.name}</span><span class="tag">${g.age}</span></div>`).join("");
+  } else {
+    const g=DATA[sel];
+    info.innerHTML=`<h2>Auswahl</h2><p class="gname" style="color:${g.color}">${g.name}</p><p class="gage">${g.age} im Jahr 2035</p>`+
+      AXES.map((a,i)=>`<div class="row"><span>${a.full} <span class="tag">· ${TAG[g.t[i]]}</span></span><b style="color:${g.color}">${g.v[i]} %</b><div class="bar"><i style="width:${g.v[i]}%;background:${g.color}"></i></div></div>`).join("");
+  }
 }
+document.getElementById("defs").innerHTML=AXES.map(a=>`<li><b>${a.full}</b>100 % = alle Personen der Generation. ${a.def}<span><br>${a.anchor}</span></li>`).join("");
+document.getElementById("sources").innerHTML=SOURCES.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener noreferrer">${s[0]}</a></li>`).join("");
 select(-1);
 </script>
 </body>
