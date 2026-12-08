@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Das Spinnennetz-Modell</title>
+<meta name="claude:search" content="Interaktives Spinnennetz-Diagramm (Radar-Chart) für sechs Generationen im Jahr 2035, von Babyboomer bis Generation Beta. Man tippt eine Generation an, um nur ihr Netz mit den Werten zu sehen, oder zeigt alle übereinander. Helle, farbige Darstellung mit sechs Achsen von 0 bis 100 Prozent.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f6;--ink:#1c2233;--mute:#6b7388;--grid:#c9d0de;--card:#fbfcfe}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:clamp(28px,6vw,44px);font-weight:800;margin:0 0 4px;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border-radius:24px;padding:8px;box-shadow:0 1px 0 #fff inset,0 12px 40px -18px rgba(28,34,51,.25)}
+svg{width:100%;height:auto;display:block;overflow:visible}
+.ring{fill:none;stroke:var(--grid);stroke-width:1}
+.ring.outer{stroke-width:1.6}
+.axis{stroke:var(--grid);stroke-width:1.2}
+.tick{font-size:10px;fill:var(--mute)}
+.lab{font-size:14px;font-weight:600;fill:var(--ink)}
+.poly{transition:opacity .35s,fill-opacity .35s,stroke-width .35s;stroke-linejoin:round;cursor:pointer}
+.dot{transition:opacity .35s}
+.val{font-size:12px;font-weight:700;paint-order:stroke;stroke:var(--card);stroke-width:4px;transition:opacity .35s}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 12px}
+.chip{border:2px solid var(--c,#999);background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:8px 14px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s}
+.chip:hover{background:color-mix(in srgb,var(--c) 15%,transparent)}
+.chip[aria-pressed=true]{background:var(--c);color:#fff}
+.chip.all{--c:#1c2233}
+.chip:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.info{min-height:48px}
+.info b{font-size:20px}
+.info span{color:var(--mute);display:block}
+.hint{font-size:12px;color:var(--mute);margin-top:14px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Das Spinnennetz-Modell</h1>
+  <p class="sub">Sechs Generationen, sechs Merkmale, Prognose für 2035.</p>
+  <div class="card"><svg id="chart" viewBox="0 0 600 600" role="img" aria-label="Spinnennetz-Diagramm der Generationen"></svg></div>
+  <div class="chips" id="chips"></div>
+  <div class="info" id="info"></div>
+  <p class="hint">Platzhalterwerte – echte Zahlen oben im Code unter <code>DATA</code> eintragen.</p>
+</main>
+<script>
+// ===== Hier die echten Zahlen eintragen (0–100 %) =====
+// Reihenfolge der Werte = Reihenfolge der AXES
+const AXES = ["Gesellschaftliche Teilhabe","Bildung","Einkommen","Digitalisierung","Klimabewusstsein","Migration"];
+const DATA = [
+  {name:"Babyboomer",   age:"71–88 Jahre", color:"#3fbf8a", values:[70,45,60,35,55,15]},
+  {name:"Generation X", age:"55–70 Jahre", color:"#ec7f92", values:[65,60,75,60,60,20]},
+  {name:"Millennials",  age:"38–54 Jahre", color:"#3b4a8f", values:[55,75,80,85,70,28]},
+  {name:"Generation Z", age:"23–38 Jahre", color:"#a3121f", values:[45,80,65,95,80,35]},
+  {name:"Generation Alpha", age:"11–22 Jahre", color:"#e8a800", values:[40,70,50,98,85,40]},
+  {name:"Generation Beta",  age:"bis 10 Jahre", color:"#12908e", values:[35,50,45,99,88,45]}
+];
+// ======================================================
+
+const NS="http://www.w3.org/2000/svg", CX=300, CY=300, R=185, N=AXES.length;
+const svg=document.getElementById("chart"), chips=document.getElementById("chips"), info=document.getElementById("info");
+const ang=i=>-Math.PI/2+i*2*Math.PI/N;
+const pt=(i,v)=>[CX+Math.cos(ang(i))*R*v/100, CY+Math.sin(ang(i))*R*v/100];
+const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+
+// Gitter
+[25,50,75,100].forEach(v=>{
+  el("polygon",{class:"ring"+(v==100?" outer":""),points:AXES.map((_,i)=>pt(i,v).join(",")).join(" ")});
+  const [x,y]=pt(0,v); const t=el("text",{class:"tick",x:x+6,y:y+3}); t.textContent=v+" %";
+});
+AXES.forEach((a,i)=>{
+  const [x,y]=pt(i,100); el("line",{class:"axis",x1:CX,y1:CY,x2:x,y2:y});
+  const lx=CX+Math.cos(ang(i))*(R+22), ly=CY+Math.sin(ang(i))*(R+22);
+  const c=Math.cos(ang(i));
+  const t=el("text",{class:"lab",x:lx,y:ly+4,"text-anchor":Math.abs(c)<.2?"middle":(c>0?"start":"end")});
+  // lange Namen umbrechen
+  const words=a.split(/[ \-]/).length>1&&a.length>16?[a.slice(0,a.indexOf(" ")>0?a.indexOf(" "):a.length),a.slice(a.indexOf(" ")+1)]:[a];
+  words.forEach((w,k)=>{const s=el("tspan",{x:lx,dy:k?16:(words.length>1?-6:0)},t);s.textContent=w});
+});
+
+// Generationen
+const layers=DATA.map((g,gi)=>{
+  const grp=el("g",{});
+  const poly=el("polygon",{class:"poly",points:g.values.map((v,i)=>pt(i,v).join(",")).join(" "),fill:g.color,stroke:g.color},grp);
+  const extras=el("g",{class:"extras"},grp);
+  g.values.forEach((v,i)=>{
+    const [x,y]=pt(i,v);
+    el("circle",{class:"dot",cx:x,cy:y,r:5,fill:g.color,stroke:"#fff","stroke-width":2},extras);
+    const c=Math.cos(ang(i)), s=Math.sin(ang(i));
+    const tx=el("text",{class:"val",x:x+c*14,y:y+s*14+4,"text-anchor":"middle",fill:g.color},extras);
+    tx.textContent=v+" %";
+  });
+  poly.addEventListener("click",()=>select(gi));
+  return {poly,extras};
+});
+
+// Chips
+const mk=(label,color,fn,cls="")=>{const b=document.createElement("button");b.className="chip "+cls;b.style.setProperty("--c",color);b.textContent=label;b.setAttribute("aria-pressed","false");b.onclick=fn;chips.appendChild(b);return b};
+const allBtn=mk("Alle","#1c2233",()=>select(-1),"all");
+const btns=DATA.map((g,i)=>mk(g.name,g.color,()=>select(i)));
+
+function select(sel){
+  allBtn.setAttribute("aria-pressed",sel===-1);
+  DATA.forEach((g,i)=>{
+    const on=sel===i, all=sel===-1, L=layers[i];
+    btns[i].setAttribute("aria-pressed",on);
+    L.poly.style.opacity=all||on?1:0;
+    L.poly.style.pointerEvents=all||on?"auto":"none";
+    L.poly.setAttribute("fill-opacity",on?.3:.06);
+    L.poly.setAttribute("stroke-width",on?4:2.5);
+    L.extras.style.opacity=on?1:0;
+  });
+  // ausgewählte Generation nach vorne
+  if(sel>=0) svg.appendChild(layers[sel].poly.parentNode);
+  info.innerHTML = sel===-1
+    ? "<b>Alle Generationen</b><span>Tippe eine Generation an, um nur ihr Netz zu sehen.</span>"
+    : `<b style="color:${DATA[sel].color}">${DATA[sel].name}</b><span>${DATA[sel].age} im Jahr 2035</span>`;
+}
+select(-1);
+</script>
+</body>
+</html>
